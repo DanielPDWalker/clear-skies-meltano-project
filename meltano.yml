@@ -1,0 +1,44 @@
+default_environment: dev
+project_id: 019d62f4-4e2d-7779-bcb7-ccef33e98167
+environments:
+- name: dev
+- name: staging
+- name: prod
+plugins:
+  extractors:
+  - name: tap-openmeteo
+    variant: celine-eu
+    pip_url: git+https://github.com/celine-eu/tap-openmeteo.git
+    config:
+      locations:
+      - name: Watford
+        latitude: 51.67
+        longitude: -0.44
+        timezone: Europe/London
+      hourly_variables:
+      - cloud_cover
+      - temperature_2m
+      - wind_speed_10m
+      - precipitation
+      - relative_humidity_2m
+      - wind_direction_10m
+      forecast_days: 2
+  loaders:
+  - name: target-postgres
+    variant: meltanolabs
+    pip_url: meltanolabs-target-postgres
+  - name: target-jsonl
+    variant: andyh1203
+    pip_url: target-jsonl
+  utilities:
+  - name: dedupe-jsonl
+    namespace: dedupe_jsonl
+    executable: python
+    commands:
+      run:
+        args: utilities/dedupe_jsonl.py output/weather_hourly.jsonl location_name,time
+jobs:
+- name: weather-hourly
+  tasks:
+  - tap-openmeteo target-jsonl
+  - dedupe-jsonl:run
