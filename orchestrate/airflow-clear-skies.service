@@ -1,0 +1,15 @@
+[Unit]
+Description=Airflow scheduler for clear-skies weather pipeline
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/dwalker/docs/clear-skies
+ExecStartPre=/home/dwalker/docs/clear-skies/venv/bin/meltano invoke airflow db migrate
+ExecStart=/home/dwalker/docs/clear-skies/venv/bin/meltano invoke airflow scheduler
+Restart=on-failure
+RestartSec=30
+Environment=HOME=/home/dwalker
+
+[Install]
+WantedBy=default.target
