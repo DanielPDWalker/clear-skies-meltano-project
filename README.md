@@ -11,10 +11,10 @@ meltano install
 
 ## Run
 
-Fetch forecast data and deduplicate output:
+Clear the old weather output and fetch a fresh forecast:
 
 ```bash
 meltano run weather-hourly
 ```
 
-Output is written to `output/weather_hourly.jsonl`, keyed on `location_name` + `time`. Each run keeps the latest forecast for each hour.
+Each run first deletes existing `output/weather*.json` and `output/weather*.jsonl` files, then writes a fresh 3-day forecast to the `output/` directory.
